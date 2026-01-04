@@ -8,15 +8,45 @@ import Swal from "sweetalert2";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
+import { loginSchema, LoginInput } from "./loginValidation";
+
+
 export default function LoginPage() {
   const router = useRouter();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [form, setForm] = useState<LoginInput>({
+    email: "",
+    password: "",
+  });
+
   const [loading, setLoading] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // ✅ ZOD VALIDATION
+    const result = loginSchema.safeParse(form);
+
+    if (!result.success) {
+      const errorMessage =
+        result.error.issues[0]?.message || "Invalid input";
+
+      Swal.fire({
+        icon: "warning",
+        title: "Validation Error",
+        text: errorMessage,
+      });
+
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -27,10 +57,7 @@ export default function LoginPage() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            email,
-            password,
-          }),
+          body: JSON.stringify(form),
         }
       );
 
@@ -40,11 +67,10 @@ export default function LoginPage() {
         throw new Error(data.message || "Login failed");
       }
 
-      // ✅ Save token
+      // ✅ Save access token
       localStorage.setItem("accessToken", data.data.accessToken);
 
-      // ✅ Success alert
-      await Swal.fire({
+      Swal.fire({
         icon: "success",
         title: "Login Successful",
         text: "Welcome back Admin!",
@@ -52,14 +78,13 @@ export default function LoginPage() {
         showConfirmButton: false,
       });
 
-      // ✅ Redirect
       router.push("/");
 
     } catch (error: any) {
       Swal.fire({
         icon: "error",
         title: "Login Failed",
-        text: error.message || "Unable to login",
+        text: error.message || "Server error",
       });
     } finally {
       setLoading(false);
@@ -79,9 +104,10 @@ export default function LoginPage() {
               Email
             </label>
             <Input
+              name="email"
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={form.email}
+              onChange={handleChange}
               required
             />
           </div>
@@ -91,9 +117,10 @@ export default function LoginPage() {
               Password
             </label>
             <Input
+              name="password"
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={form.password}
+              onChange={handleChange}
               required
             />
           </div>
