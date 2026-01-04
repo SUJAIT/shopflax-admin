@@ -73,17 +73,10 @@ export function AppSidebar() {
                           </a>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
+          
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild>
-                          <a href="/dashboard/categories/update">  {/* or /edit if dynamic */}
-                            <Edit />
-                            <span>Category Update</span>
-                          </a>
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                      <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild>
-                          <a href="/dashboard/categories">
+                          <a href="/dashboard/categories/allCategories">
                             <List />
                             <span>All Categories</span>
                           </a>
